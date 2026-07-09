@@ -33,6 +33,8 @@ export default function LoginPage() {
 
     // Try Appwrite first, then fallback to backend local auth
     try {
+      // Delete any existing session first
+      try { await account.deleteSession('current'); } catch {}
       await account.createEmailPasswordSession(email, password);
       const jwtResponse = await account.createJWT();
       const appwriteToken = jwtResponse.jwt;
