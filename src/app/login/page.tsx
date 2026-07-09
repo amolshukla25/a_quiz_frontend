@@ -33,7 +33,7 @@ export default function LoginPage() {
 
     // Try Appwrite first, then fallback to backend local auth
     try {
-      await account.createSession(email, password);
+      await account.createEmailPasswordSession(email, password);
       const jwtResponse = await account.createJWT();
       const appwriteToken = jwtResponse.jwt;
 
@@ -83,7 +83,7 @@ export default function LoginPage() {
     // Try Appwrite registration first, fallback to backend register
     try {
       await account.create(ID.unique(), email, password, name);
-      await account.createSession(email, password);
+      await account.createEmailPasswordSession(email, password);
       await account.updatePrefs({ role });
       const jwtResponse = await account.createJWT();
       const appwriteToken = jwtResponse.jwt;
