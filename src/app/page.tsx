@@ -174,6 +174,24 @@ export default function AQuizDashboard() {
     handleSessionExpired();
   };
 
+  const handleRoleSwitch = (newRole: string) => {
+    const updatedUser = {
+      ...currentUser,
+      role: newRole,
+      name: `Bypass ${newRole}`,
+      email: `${newRole.toLowerCase()}-bypass@aquiz.com`
+    };
+    window.localStorage.setItem('aq_token', `bypass_token_${newRole}`);
+    window.localStorage.setItem('aq_user', JSON.stringify(updatedUser));
+    setCurrentUser(updatedUser as any);
+    
+    // Refresh lists with new token
+    const token = `bypass_token_${newRole}`;
+    fetchAllQuizzes(token);
+    fetchEnrolledQuizzes(token);
+    fetchMyAttempts(token);
+  };
+
 
   const [activeTeacherSection, setActiveTeacherSection] = useState<'createQuiz' | 'addStudent' | 'createdQuizzes' | 'assignQuiz'>('createdQuizzes');
   const [allQuizzes, setAllQuizzes] = useState<any[]>([]);
@@ -831,7 +849,31 @@ export default function AQuizDashboard() {
           )}
         </nav>
 
-        <div className="sidebar-footer">
+        <div className="sidebar-footer" style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+          {/* Quick Role Switcher */}
+          <div style={{ padding: '0 8px' }}>
+            <label style={{ fontSize: '0.7rem', color: 'var(--text-secondary)', display: 'block', marginBottom: '4px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Switch Role (Bypass)</label>
+            <select
+              value={currentUser?.role || 'Student'}
+              onChange={(e) => handleRoleSwitch(e.target.value)}
+              style={{
+                width: '100%',
+                padding: '8px 12px',
+                borderRadius: '8px',
+                background: 'rgba(15, 11, 28, 0.8)',
+                border: '1px solid rgba(255, 255, 255, 0.1)',
+                color: 'white',
+                fontSize: '0.85rem',
+                outline: 'none',
+                cursor: 'pointer'
+              }}
+            >
+              <option value="Student">Student</option>
+              <option value="Teacher">Teacher</option>
+              <option value="Parent">Parent</option>
+              <option value="Admin">Admin</option>
+            </select>
+          </div>
           <button className="nav-button" onClick={handleLogout} style={{ width: '100%', color: 'var(--danger)', display: 'flex', alignItems: 'center', gap: '12px' }}>
             <LogOut size={18} />
             <span>Logout</span>
