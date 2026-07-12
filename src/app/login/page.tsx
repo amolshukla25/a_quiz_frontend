@@ -27,6 +27,18 @@ export default function LoginPage() {
   const [state, setState] = useState<AppState>({ loading: false, message: '' });
   const router = useRouter();
 
+  const handleQuickLogin = (selectedRole: string) => {
+    const defaultUser = {
+      id: '60c72b2f9b1d8b2d88888888',
+      name: `Bypass ${selectedRole}`,
+      email: `${selectedRole.toLowerCase()}-bypass@aquiz.com`,
+      role: selectedRole
+    };
+    window.localStorage.setItem('aq_token', `bypass_token_${selectedRole}`);
+    window.localStorage.setItem('aq_user', JSON.stringify(defaultUser));
+    router.push('/');
+  };
+
   const handleLogin = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setState({ loading: true, message: 'Signing in...' });
@@ -131,8 +143,51 @@ export default function LoginPage() {
 
   return (
     <main style={{ padding: '2rem', maxWidth: '640px', margin: '0 auto' }}>
-      <h1 style={{ marginBottom: '1rem' }}>AQuiz — Sign In</h1>
-      <div style={{ marginBottom: '1rem' }}>
+      <h1 style={{ marginBottom: '1.5rem', textAlign: 'center' }}>AQuiz — Access Portal</h1>
+
+      {/* Role Bypass Selector */}
+      <div style={{
+        background: 'linear-gradient(135deg, rgba(168, 85, 247, 0.08) 0%, rgba(6, 182, 212, 0.08) 100%)',
+        border: '1px solid rgba(168, 85, 247, 0.2)',
+        borderRadius: '12px',
+        padding: '1.5rem',
+        marginBottom: '2rem',
+        textAlign: 'center'
+      }}>
+        <h2 style={{ fontSize: '1.15rem', marginBottom: '1rem', color: '#fff', fontWeight: 700 }}>Quick Login Bypass</h2>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '0.75rem' }}>
+          {['Student', 'Teacher', 'Parent', 'Admin'].map(r => (
+            <button
+              key={r}
+              type="button"
+              onClick={() => handleQuickLogin(r)}
+              style={{
+                padding: '0.75rem 0.5rem',
+                borderRadius: '8px',
+                border: '1.5px solid rgba(255, 255, 255, 0.1)',
+                background: 'rgba(15, 11, 28, 0.6)',
+                color: '#fff',
+                cursor: 'pointer',
+                fontWeight: 600,
+                fontSize: '0.9rem',
+                transition: 'all 0.2s ease',
+              }}
+              onMouseOver={(e) => {
+                e.currentTarget.style.borderColor = 'rgba(168, 85, 247, 0.6)';
+                e.currentTarget.style.boxShadow = '0 0 10px rgba(168, 85, 247, 0.2)';
+              }}
+              onMouseOut={(e) => {
+                e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.1)';
+                e.currentTarget.style.boxShadow = 'none';
+              }}
+            >
+              {r}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div style={{ marginBottom: '1rem', textAlign: 'center' }}>
         <button type="button" onClick={() => setMode('login')} style={{ marginRight: '1rem' }}>
           Login
         </button>

@@ -80,32 +80,25 @@ export default function ExamCategoryPage({ params }: { params: Promise<{ id: str
 
   // Auth and general setup
   useEffect(() => {
-    let token = window.localStorage.getItem('aq_token');
-    let storedUser = window.localStorage.getItem('aq_user');
-    let activeUser = null;
+    const token = window.localStorage.getItem('aq_token');
+    const storedUser = window.localStorage.getItem('aq_user');
     
     if (!token || !storedUser) {
-      const defaultUser = { id: '60c72b2f9b1d8b2d88888888', name: 'Default Admin', email: 'admin@aquiz.com', role: 'Admin' };
-      window.localStorage.setItem('aq_token', 'bypass_token');
-      window.localStorage.setItem('aq_user', JSON.stringify(defaultUser));
-      token = 'bypass_token';
-      activeUser = defaultUser;
-    } else {
-      try {
-        activeUser = JSON.parse(storedUser);
-        if (!activeUser || !activeUser.role) {
-          throw new Error("Invalid user data structure");
-        }
-      } catch (e) {
-        const defaultUser = { id: '60c72b2f9b1d8b2d88888888', name: 'Default Admin', email: 'admin@aquiz.com', role: 'Admin' };
-        window.localStorage.setItem('aq_token', 'bypass_token');
-        window.localStorage.setItem('aq_user', JSON.stringify(defaultUser));
-        token = 'bypass_token';
-        activeUser = defaultUser;
-      }
+      handleSessionExpired();
+      return;
     }
 
-    setCurrentUser(activeUser);
+    try {
+      const parsedUser = JSON.parse(storedUser);
+      if (!parsedUser || !parsedUser.role) {
+        throw new Error("Invalid user data structure");
+      }
+      setCurrentUser(parsedUser);
+    } catch (e) {
+      console.error("Failed to parse user session:", e);
+      handleSessionExpired();
+      return;
+    }
 
     // Load category details
     setLoadingCategory(true);

@@ -173,6 +173,24 @@ export default function AQuizDashboard() {
     // Clear local storage and redirect to login immediately
     handleSessionExpired();
   };
+
+  const handleRoleSwitch = (newRole: string) => {
+    const updatedUser = {
+      ...currentUser,
+      role: newRole,
+      name: `Bypass ${newRole}`,
+      email: `${newRole.toLowerCase()}-bypass@aquiz.com`
+    };
+    window.localStorage.setItem('aq_token', `bypass_token_${newRole}`);
+    window.localStorage.setItem('aq_user', JSON.stringify(updatedUser));
+    setCurrentUser(updatedUser as any);
+    
+    // Refresh lists with new token
+    const token = `bypass_token_${newRole}`;
+    fetchAllQuizzes(token);
+    fetchEnrolledQuizzes(token);
+    fetchMyAttempts(token);
+  };
   const [activeTeacherSection, setActiveTeacherSection] = useState<'createQuiz' | 'addStudent' | 'createdQuizzes' | 'assignQuiz'>('createdQuizzes');
   const [allQuizzes, setAllQuizzes] = useState<any[]>([]);
   const [enrolledQuizzes, setEnrolledQuizzes] = useState<any[]>([]);
@@ -527,32 +545,29 @@ export default function AQuizDashboard() {
   }, []);
 
   useEffect(() => {
-    let token = window.localStorage.getItem('aq_token');
-    let storedUser = window.localStorage.getItem('aq_user');
-    let activeUser = null;
+    const token = window.localStorage.getItem('aq_token');
+    const storedUser = window.localStorage.getItem('aq_user');
     
     if (!token || !storedUser) {
-      const defaultUser = { id: '60c72b2f9b1d8b2d88888888', name: 'Default Admin', email: 'admin@aquiz.com', role: 'Admin' };
-      window.localStorage.setItem('aq_token', 'bypass_token');
-      window.localStorage.setItem('aq_user', JSON.stringify(defaultUser));
-      token = 'bypass_token';
-      activeUser = defaultUser;
-    } else {
-      try {
-        activeUser = JSON.parse(storedUser);
-        if (!activeUser || !activeUser.role) {
-          throw new Error("Invalid user data structure");
-        }
-      } catch (e) {
-        const defaultUser = { id: '60c72b2f9b1d8b2d88888888', name: 'Default Admin', email: 'admin@aquiz.com', role: 'Admin' };
-        window.localStorage.setItem('aq_token', 'bypass_token');
-        window.localStorage.setItem('aq_user', JSON.stringify(defaultUser));
-        token = 'bypass_token';
-        activeUser = defaultUser;
-      }
+      window.localStorage.removeItem('aq_token');
+      window.localStorage.removeItem('aq_user');
+      router.push('/login');
+      return;
     }
 
-    setCurrentUser(activeUser);
+    try {
+      const parsedUser = JSON.parse(storedUser);
+      if (!parsedUser || !parsedUser.role) {
+        throw new Error("Invalid user data structure");
+      }
+      setCurrentUser(parsedUser);
+    } catch (e) {
+      console.error("Failed to parse user session:", e);
+      window.localStorage.removeItem('aq_token');
+      window.localStorage.removeItem('aq_user');
+      router.push('/login');
+      return;
+    }
 
     // Load categories
     setLoadingCategories(true);
@@ -574,9 +589,9 @@ export default function AQuizDashboard() {
       .catch(err => console.error("Error loading categories", err))
       .finally(() => setLoadingCategories(false));
 
-    fetchAllQuizzes(token!);
-    fetchEnrolledQuizzes(token!);
-    fetchMyAttempts(token!);
+    fetchAllQuizzes(token);
+    fetchEnrolledQuizzes(token);
+    fetchMyAttempts(token);
   }, [router, handleSessionExpired]);
 
   useEffect(() => {
@@ -832,7 +847,31 @@ export default function AQuizDashboard() {
           )}
         </nav>
 
-        <div className="sidebar-footer">
+        <div className="sidebar-footer" style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+          {/* Quick Role Switcher */}
+          <div style={{ padding: '0 8px' }}>
+            <label style={{ fontSize: '0.7rem', color: 'var(--text-secondary)', display: 'block', marginBottom: '4px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Switch Role (Bypass)</label>
+            <select
+              value={currentUser?.role || 'Student'}
+              onChange={(e) => handleRoleSwitch(e.target.value)}
+              style={{
+                width: '100%',
+                padding: '8px 12px',
+                borderRadius: '8px',
+                background: 'rgba(15, 11, 28, 0.8)',
+                border: '1px solid rgba(255, 255, 255, 0.1)',
+                color: 'white',
+                fontSize: '0.85rem',
+                outline: 'none',
+                cursor: 'pointer'
+              }}
+            >
+              <option value="Student">Student</option>
+              <option value="Teacher">Teacher</option>
+              <option value="Parent">Parent</option>
+              <option value="Admin">Admin</option>
+            </select>
+          </div>
           <button className="nav-button" onClick={handleLogout} style={{ width: '100%', color: 'var(--danger)', display: 'flex', alignItems: 'center', gap: '12px' }}>
             <LogOut size={18} />
             <span>Logout</span>

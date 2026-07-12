@@ -101,12 +101,10 @@ export default function CreatedQuizzesPage() {
   };
 
   useEffect(() => {
-    let token = window.localStorage.getItem('aq_token');
+    const token = window.localStorage.getItem('aq_token');
     if (!token) {
-      const defaultUser = { id: '60c72b2f9b1d8b2d88888888', name: 'Default Admin', email: 'admin@aquiz.com', role: 'Admin' };
-      window.localStorage.setItem('aq_token', 'bypass_token');
-      window.localStorage.setItem('aq_user', JSON.stringify(defaultUser));
-      token = 'bypass_token';
+      router.push('/login');
+      return;
     }
     fetchAllQuizzes(token);
   }, [router]);
