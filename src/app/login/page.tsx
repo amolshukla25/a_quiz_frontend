@@ -155,7 +155,7 @@ export default function LoginPage() {
         textAlign: 'center'
       }}>
         <h2 style={{ fontSize: '1.15rem', marginBottom: '1rem', color: '#fff', fontWeight: 700 }}>Quick Login Bypass</h2>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '0.75rem' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '0.75rem', marginBottom: '1rem' }}>
           {['Student', 'Teacher', 'Parent', 'Admin'].map(r => (
             <button
               key={r}
@@ -185,6 +185,9 @@ export default function LoginPage() {
             </button>
           ))}
         </div>
+        <p style={{ color: 'rgba(255,255,255,0.4)', fontSize: '0.8rem', margin: 0, fontFamily: 'monospace' }}>
+          Backend URL: {backendUrl}
+        </p>
       </div>
 
       <div style={{ marginBottom: '1rem', textAlign: 'center' }}>
